@@ -1,0 +1,59 @@
+{
+    "manifest_version": 3,
+    "name": "Universal Video Downloader",
+    "version": "3.4",
+    "minimum_chrome_version": "116",
+    "description": "Detects videos on a page and downloads them; uses a local yt-dlp helper for YouTube, Instagram and TikTok.",
+    "permissions": [
+        "downloads",
+        "storage",
+        "webRequest",
+        "nativeMessaging",
+        "cookies",
+        "notifications",
+        "contextMenus",
+        "alarms",
+        "offscreen"
+    ],
+    "host_permissions": [
+        "<all_urls>"
+    ],
+    "action": {
+        "default_popup": "popup.html",
+        "default_icon": "icon.png"
+    },
+    "background": {
+        "service_worker": "background.js",
+        "type": "module"
+    },
+    "content_scripts": [
+        {
+            "matches": ["https://www.instagram.com/*"],
+            "js": ["ig-hook.js"],
+            "run_at": "document_start",
+            "world": "MAIN"
+        },
+        {
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "run_at": "document_idle",
+            "all_frames": true
+        }
+    ],
+    "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmIdxEa3HZia6QjOjqYf4W8HP5AALqFBlxQbMgc6HerF9kQwpLCQBVI4fol6GpydFAK6kSnLnWeqydfMcgWWgPTPIJPYJ0b/mJSqQIc11BabyavL8HNapRBTWPDjlmi1y1ZjMk2JbgZCRA1dSHHxyn1woZGMu0gmdtTnLRjXh+KCrOvBmrAIlYgi/Kmz3YY6Rpswn9nb9SAn0WDSk6u1zhlkG+ofN6DD+5+Dza+61RKL/ntQ+wdOVvOEA3QFJGeMz92wyp20PKC2KkzpY+5Pdl0YAYvsi/o6KkYan3GkfIYINpXfzVN9ckt5P/CQcoeVwWW5KWwuL67Ukk7CcyWhEdwIDAQAB",
+    "icons": {
+        "128": "icon.png"
+    },
+    "commands": {
+        "download-all": {
+            "suggested_key": {
+                "default": "Alt+Shift+V"
+            },
+            "description": "Download the video from every tab"
+        }
+    }
+}

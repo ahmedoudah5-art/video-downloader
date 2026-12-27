@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Video Downloader</title>
+    <style>
+:root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--text:#14161a;--muted:#667085;--line:#e3e6ea;--accent:#e5383b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--text:#eef0f3;--muted:#98a2b3;--line:#2a2f38;--accent:#f0484b}}
+*{box-sizing:border-box}
+body{width:380px;margin:0;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+header i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent)}
+h2{margin:0;font-size:15px;font-weight:650}
+main{padding:12px 16px}
+ul{list-style:none;margin:0 0 4px;padding:0;max-height:300px;overflow-y:auto}
+.video-item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.video-meta{display:flex;gap:6px;margin:8px 0}
+.video-meta span{padding:2px 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+input:not([type=checkbox]),select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit}
+input.video-name,.video-item select{width:100%}
+.video-item select{margin-bottom:8px}
+input[type=checkbox]{accent-color:var(--accent);vertical-align:-2px}
+.download-btn,button{display:block;width:100%;text-align:center;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);font:600 12px system-ui,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer}
+.download-btn,#all{background:var(--accent);border-color:var(--accent);color:#fff}
+.download-btn:hover,button:hover{filter:brightness(.93)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.video-name,.job-name,#log span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+summary{cursor:pointer;margin-top:12px;color:var(--muted);font-weight:600}
+#log{max-height:140px;overflow:auto}
+#log span{flex:1;color:var(--muted);font-size:12px}
+#log button{width:auto;padding:3px 10px}
+progress{width:100%;height:6px;accent-color:var(--accent)}
+#jobs{max-height:260px;overflow-y:auto}
+.job{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.job-name{font-weight:600}
+.job-text{margin-top:4px;color:var(--muted);font-size:12px;white-space:pre-wrap;word-break:break-word;user-select:text;max-height:72px;overflow:auto}
+.job .row button{flex:1}
+.job [hidden]{display:none}
+.empty-state{text-align:center;color:var(--muted);padding:28px 12px;border:1px dashed var(--line);border-radius:10px}
+#note{color:var(--muted);font-size:12px;margin:8px 0 0}
+#note:empty{display:none}
+footer{padding:8px 16px;border-top:1px solid var(--line);text-align:left;color:var(--muted);font-size:10px}
+.thumb{display:grid;place-items:center;aspect-ratio:16/9;margin-bottom:8px;border-radius:8px;overflow:hidden;background:#000;color:#98a2b3;font-size:11px}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:contain;min-height:0}
+ul#video-list{max-height:360px}
+</style>
+</head>
+<body>
+    <header>
+        <i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></i>
+        <h2 id="popup-title">Video Downloader</h2>
+    </header>
+    <main>
+    <div id="jobs"></div>
+    <ul id="video-list">
+        <li class="empty-state">Loading videos...</li>
+    </ul>
+    
+    <details><summary>Settings and history</summary>
+    <div class="row">
+      <label>Quality <select id="quality"><option value="1080">1080p</option><option value="2160">4K (2160p)</option><option value="1440">1440p</option><option value="best">Best</option><option value="720">720p</option><option value="audio">Audio only</option></select></label>
+      <label>Min MB <input id="minMB" type="number" min="0" value="1" style="width:56px"></label>
+    </div>
+    <div class="row"><label><input id="subs" type="checkbox"> Subtitles (English, Arabic)</label></div>
+    <div class="row"><label><input id="login" type="checkbox" checked> Use my browser login (yt-dlp)</label></div>
+    <div class="row"><button id="update">Update yt-dlp</button></div>
+    <div class="row"><label><input id="playlist" type="checkbox"> Download whole YouTube playlist</label></div>
+    <div class="row">Trim <input id="from" placeholder="start 1:30" style="width:90px"> <input id="to" placeholder="end 2:45" style="width:90px"></div>
+    <div class="row"><button id="reload">Reload extension</button></div>
+    <div id="log"></div>
+    <div class="row"><button id="export">Export history</button><button id="import">Import</button><button id="forget">Clear</button></div>
+    </details>
+    <div class="row"><button id="all">Download from all tabs</button></div>
+    <input type="file" id="file" accept=".json" hidden>
+    <p id="note"></p>
+    </main>
+    <footer>By Ahmed Oudah</footer>
+    <script src="popup.js"></script>
+</body>
+</html>
